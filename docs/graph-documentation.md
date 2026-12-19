@@ -59,17 +59,17 @@ flowchart TB
     classDef outcome fill:#103A36,color:white,stroke:#333
     class MOU outcome
     classDef confounder fill:#2C6E8C,color:white,stroke:#333
-    class SES confounder
     class ETH confounder
-    class REG confounder
-    class HOU confounder
-    class INS confounder
-    class ENE confounder
+    class SES confounder
     classDef mediator fill:#4FA06A,color:white,stroke:#333
+    class DAM mediator
+    class ENE mediator
+    class HOU mediator
+    class IND mediator
+    class INS mediator
+    class REG mediator
     class UND mediator
     class VEN mediator
-    class IND mediator
-    class DAM mediator
 ```
 
 [**causal-dag**](causal-dag.png) shows the same chart as an image file created using networkX.
@@ -133,10 +133,10 @@ Number of minimal adjustment sets: **3**
 
 | Source | Target | Rationale |
 | --- | --- | --- |
-| CHI | HOU | Rationale: The presence of young children does not causally alter the physical construction year of the dwelling. |
-| CHI | SES | Rationale: While SES affects family size, the immediate presence of a child in the household does not retroactively change the parents' socioeconomic status in this cross-sectional context. |
-| MOU | UND | Rationale: Mould growth is an outcome of underheating, not a cause; mould does not make the house colder. |
-| ETH | INS | Rationale: Ethnicity does not directly determine insulation levels; this relationship is fully mediated by SES and Housing Age. |
+| CHI | >HOU | Rationale: The presence of young children does not causally alter the physical construction year of the dwelling. |
+| CHI | >SES | Rationale: While SES affects family size, the immediate presence of a child in the household does not retroactively change the parents' socioeconomic status in this cross-sectional context. |
+| MOU | >UND | Rationale: Mould growth is an outcome of underheating, not a cause; mould does not make the house colder. |
+| ETH | >INS | Rationale: Ethnicity does not directly determine insulation levels; this relationship is fully mediated by SES and Housing Age. |
 
 ## 7. Possible Bidirectional Edges
 
