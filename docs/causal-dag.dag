@@ -6,32 +6,37 @@ dag {
  "Damp" [default] 
  "Energy_Efficiency" [default] 
  "House_Age" [default] 
- "Indoor_Humidity" [default] 
  "Insulation" [default] 
  "Local_Authority" [default] 
- "Underheating" [default] 
  "Ventilation_Behavior" [default] 
+ "Indoor_Humidity" [default] 
+ "Underheating" [default] 
+ "Outdoor Climate" [default] 
 
  "Household_U5" -> "Indoor_Humidity"
  "Household_U5" -> "Underheating"
  "Household_U5" -> "Ventilation_Behavior"
  "Damp" -> "Mould"
- "Energy_Efficiency" -> "Underheating"
+ "Energy_Efficiency" -> "Insulation"
  "Ethnicity" -> "Household_U5"
  "Ethnicity" -> "Local_Authority"
+ "Ethnicity" -> "Ventilation_Behavior"
+ "Ethnicity" -> "Underheating"
  "House_Age" -> "Damp"
  "House_Age" -> "Energy_Efficiency"
  "House_Age" -> "Insulation"
- "Indoor_Humidity" -> "Mould"
- "Insulation" -> "Damp"
- "Insulation" -> "Energy_Efficiency"
+ "Insulation" -> "Underheating"
  "Local_Authority" -> "House_Age"
  "SES" -> "Household_U5"
  "SES" -> "Energy_Efficiency"
  "SES" -> "Insulation"
  "SES" -> "Underheating"
+ "SES" -> "Ventilation_Behavior"
  "Underheating" -> "Damp"
- "Underheating" -> "Mould"
  "Ventilation_Behavior" -> "Damp"
  "Ventilation_Behavior" -> "Indoor_Humidity"
+ "Outdoor Climate" -> "Indoor_Humidity"
+ "Indoor_Humidity" -> "Damp"
+ "Outdoor Climate" -> "Ventilation_Behavior"
+ "Outdoor Climate" -> "Damp"
 }
