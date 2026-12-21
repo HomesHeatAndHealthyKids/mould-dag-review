@@ -1,0 +1,2 @@
+dag-data.json merge=ours
+docs/*.md merge=ours
