@@ -4,30 +4,35 @@
     "CHI->UND": "Rationale: Households with young children may alter heating behaviors, either increasing heat for comfort or reducing it due to financial strain from child-rearing costs.",
     "CHI->VEN": "Rationale: Parents may modify ventilation habits (e.g., keeping windows closed for security or warmth) when young children are present.",
     "DAM->MOU": "Rationale: Persistent dampness provides the necessary moisture substrate for mould spores to germinate and grow.",
-    "ENE->UND": "Rationale: Poor energy efficiency leads to rapid heat loss, making it difficult or costly to maintain adequate temperatures, leading to underheating.",
+    "ENE->INS": "Rationale: Poor energy efficiency leads to poor insulation.",
     "ETH->CHI": "Rationale: Demographic patterns show varying fertility rates and age structures across different ethnic groups.",
     "ETH->REG": "Rationale: Historical migration patterns and community networks result in the geographic clustering of specific ethnic groups.",
+    "ETH->VEN": "Rationale: Different ethnic groups use ventilation differently.",
+    "ETH->UND": "Rationale: Different ethnic groups use heating differently.",
     "HOU->DAM": "Rationale: Older buildings often lack modern damp-proof courses and have deteriorating fabric, increasing susceptibility to rising and penetrating damp.",
     "HOU->ENE": "Rationale: Older housing stock typically has lower inherent energy efficiency due to outdated construction standards and materials.",
     "HOU->INS": "Rationale: The age of a property dictates the likelihood and type of existing insulation, with older homes often being under-insulated.",
-    "IND->MOU": "Rationale: High absolute indoor humidity is a direct physical driver for condensation and subsequent mould growth on cold surfaces.",
-    "INS->DAM": "Rationale: Inadequate or improperly installed insulation can create cold bridges and trap moisture, leading to interstitial condensation and damp.",
-    "INS->ENE": "Rationale: Insulation is a primary component of a home's thermal envelope, directly determining its energy efficiency rating.",
+    "INS->UND": "Rationale: Insulation is a primary component of a home's thermal envelope, directly determining its energy efficiency rating and whether the house is underheated or not. Inadequate or improperly installed insulation can create cold bridges that trap moisture, leading to interstitial condensation and damp. Poor insulation can lead to rapid heat loss, making it difficult or costly to maintain adequate temperatures, leading to underheating.",
     "REG->HOU": "Rationale: Different regions have distinct housing profiles; e.g., urban centers may have more high-rise flats while rural areas have more detached older homes.",
     "SES->CHI": "Rationale: Socioeconomic status influences family planning decisions, access to contraception, and average household size.",
     "SES->ENE": "Rationale: Lower socioeconomic status is correlated with residence in cheaper, less energy-efficient housing stock.",
     "SES->INS": "Rationale: Financial constraints limit the ability of lower SES households to retrofit insulation or move to better-insulated homes.",
     "SES->UND": "Rationale: Fuel poverty, strongly linked to low SES, forces households to restrict heating usage, resulting in underheating.",
+    "SES->VEN": "Rationale: Socioeconomic status is linked to ventilation behaviour.",
     "UND->DAM": "Rationale: Underheating prevents walls and surfaces from reaching the dew point temperature, causing water vapor to condense into liquid damp.",
-    "UND->MOU": "Rationale: Cold surfaces caused by underheating promote condensation, creating the microclimate required for mould colonization.",
     "VEN->DAM": "Rationale: Poor ventilation prevents moisture-laden air from escaping, leading to accumulation and condensation (damp).",
-    "VEN->IND": "Rationale: Ventilation behavior directly regulates the exchange of humid indoor air with drier outdoor air, controlling indoor humidity levels."
+    "VEN->IND": "Rationale: Ventilation behavior directly regulates the exchange of humid indoor air with drier outdoor air, controlling indoor humidity levels.",
+    "CLI->IND": "Rationale: Outdoor climate directly affects indoor humidity because of exchange of moisture with outside.",
+    "IND->DAM": "Rationale: High indoor humidity provides the conditions for damp to condense on indoor surfaces.",
+    "CLI->VEN" : "Rationale: Outdoor climate directly affects ventilation behaviour",
+    "CLI->DAM" : "Rationale: Outdooe climate directly affects the amount of damp in the house"
   },
   "roles": {
     "Exposure":  "#E08E2A",
     "Outcome": "#103A36",
     "Confounder": "#2C6E8C",
-    "Mediator": "#4FA06A"
+    "Mediator": "#4FA06A",
+    "Latent" : "#808080"
   },
   "nodeInfo": {
     "CHI": {
@@ -69,7 +74,7 @@
       "name": "Indoor_Humidity",
       "display_name": "Indoor\nHumidity",
       "desc": "Mediator: Indoor Humidity.",
-      "role": "Mediator",
+      "role": "Latent",
       "layer": 2
     },
     "INS": {
@@ -104,7 +109,7 @@
       "name": "Underheating",
       "display_name": "Underheating",
       "desc": "Mediator: Underheating of home.",
-      "role": "Mediator",
+      "role": "Latent",
       "layer": 2
     },
     "VEN": {
@@ -113,9 +118,16 @@
       "desc": "Mediator: Ventilation Behavior - opening and closing windows, using fans, etc..",
       "role": "Mediator",
       "layer": 2
+    },
+    "CLI": {
+      "name": "Outdoor Climate",
+      "display_name": "Outdoor Climate",
+      "desc": "Mediator: Outdoor Climate.",
+      "role": "Latent",
+      "layer": 2
     }
   },
-  "adj": ["HOU", "SES"],
+  "adj": ["ETH", "SES"],
   "excludedEdges": {
     "CHI->HOU": "Rationale: The presence of young children does not causally alter the physical construction year of the dwelling.",
     "CHI->SES": "Rationale: While SES affects family size, the immediate presence of a child in the household does not retroactively change the parents' socioeconomic status in this cross-sectional context.",
