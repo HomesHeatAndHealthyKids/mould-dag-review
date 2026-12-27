@@ -90,21 +90,41 @@ export class UIRenderer {
   renderRecommendations(dag) {
     const adjustmentBody = document.querySelector('#adjustment-set-table tbody');
     adjustmentBody.replaceChildren();
-    for (const id of dag.AdjustmentSet) {
+    const adjustmentIds = [...dag.AdjustmentSet];
+    const adjustmentNames = adjustmentIds.map(id => dag.getName(id));
+    const showAdjustmentFormula = () => {
+      const exposureName = dag.getName(dag.ExposureNode);
+      const outcomeName = dag.getName(dag.OutcomeNode);
+      const adjustmentDescription = adjustmentNames.length ? adjustmentNames.join(', ') : 'none';
+      this.#showAssumptionFormula(
+        dag,
+        dag.OutcomeNode,
+        dag.ExposureNode,
+        adjustmentIds,
+        'Exposure-outcome model',
+        'Adjustment set',
+        `Regression specification for the effect of ${exposureName} on ${outcomeName}, adjusted for ${adjustmentDescription}.`
+      );
+    };
+    for (const id of adjustmentIds) {
       const row = document.createElement('tr');
-      for (const value of [`${dag.getName(id)} (${id})`, dag.Nodes[id].role]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
+      const node = document.createElement('td');
+      node.textContent = `${dag.getName(id)} (${id})`;
+      const role = document.createElement('td');
+      role.textContent = dag.Nodes[id].role;
+      const action = document.createElement('td');
+      action.append(this.#formulaButton(showAdjustmentFormula));
+      row.append(node, role, action);
       adjustmentBody.append(row);
     }
-    if (!dag.AdjustmentSet.size) {
+    if (!adjustmentIds.length) {
       const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 2;
-      cell.textContent = 'No adjustment required for this DAG.';
-      row.append(cell);
+      const message = document.createElement('td');
+      message.colSpan = 2;
+      message.textContent = 'No adjustment required for this DAG.';
+      const action = document.createElement('td');
+      action.append(this.#formulaButton(showAdjustmentFormula));
+      row.append(message, action);
       adjustmentBody.append(row);
     }
 
@@ -128,12 +148,28 @@ export class UIRenderer {
       )).join(' ').toLowerCase();
 
       const pair = document.createElement('td');
-      pair.textContent = `${dag.getName(left)} (${left}) independent of ${dag.getName(right)} (${right})`;
+      pair.innerHTML = `${dag.getName(left)} (${left})   <span style="display:inline-block; line-height:1;">
+    &#8869;<span style="margin-left:-0.6em;">&#8869;</span>
+  </span>  ${dag.getName(right)} (${right})`;
       const conditioning = document.createElement('td');
       conditioning.textContent = conditionedOn.length
         ? conditionedOn.map(id => `${dag.getName(id)} (${id})`).join(', ')
         : 'None';
-      row.append(pair, conditioning);
+      const actionCell = document.createElement('td');
+      actionCell.append(this.#formulaButton(() => {
+        const conditioningNames = conditionedOn.map(id => dag.getName(id)).join(', ');
+        const condition = conditioningNames ? `, conditional on ${conditioningNames}` : '';
+        this.#showAssumptionFormula(
+          dag,
+          right,
+          left,
+          conditionedOn,
+          `${dag.getName(left)} ⫫ ${dag.getName(right)}`,
+          'Conditional independence',
+          `${dag.getName(left)} is independent of ${dag.getName(right)}${condition}.`
+        );
+      }));
+      row.append(pair, conditioning, actionCell);
       assumptionsBody.append(row);
     }
 
@@ -145,6 +181,90 @@ export class UIRenderer {
       search.dataset.bound = 'true';
     }
     this.#filterRecommendations(dag);
+  }
+
+  #showAssumptionFormula(dag, outcomeId, exposureId, adjustmentIds, titleText, contextHeading, contextText) {
+    const result = dag.generateAssumptionFormula(outcomeId, exposureId, adjustmentIds);
+    const dialog = document.getElementById('assumption-formula-dialog');
+    const title = document.getElementById('assumption-formula-title');
+    const content = document.getElementById('assumption-formula-content');
+    title.textContent = titleText;
+    content.replaceChildren();
+
+    const addSection = heading => {
+      const section = document.createElement('section');
+      section.className = 'assumption-formula-section';
+      const sectionHeading = document.createElement('h3');
+      sectionHeading.textContent = heading;
+      section.append(sectionHeading);
+      content.append(section);
+      return section;
+    };
+    const addDetail = (container, label, value) => {
+      const detail = document.createElement('div');
+      detail.className = 'assumption-formula-detail';
+      const name = document.createElement('dt');
+      name.textContent = label;
+      const description = document.createElement('dd');
+      description.textContent = value;
+      detail.append(name, description);
+      container.append(detail);
+    };
+
+    const context = addSection(contextHeading);
+    const statement = document.createElement('p');
+    statement.textContent = contextText;
+    context.append(statement);
+
+    const model = result.modelSpecification;
+    const regression = addSection('Regression specification');
+    const formula = document.createElement('code');
+    formula.className = 'assumption-formula-code';
+    formula.textContent = result.formula;
+    regression.append(formula);
+    const modelDetails = document.createElement('dl');
+    modelDetails.className = 'assumption-formula-details';
+    addDetail(modelDetails, 'Model family', model.family);
+    addDetail(modelDetails, 'Link function', model.link);
+    addDetail(
+      modelDetails,
+      'Outcome',
+      `${dag.getName(outcomeId)} (${model.outcome.field}${model.outcome.type ? `; ${model.outcome.type}` : ''})`
+    );
+    regression.append(modelDetails);
+
+    const predictors = addSection('Predictors');
+    const predictorList = document.createElement('ul');
+    predictorList.className = 'assumption-formula-predictors';
+    for (const [index, predictor] of model.predictors.entries()) {
+      const nodeId = [exposureId, ...adjustmentIds][index];
+      const item = document.createElement('li');
+      item.textContent = `${dag.getName(nodeId)} (${predictor.field}) — ${predictor.termType}`
+        + `${predictor.coding ? `, ${predictor.coding}` : ''}`;
+      predictorList.append(item);
+    }
+    predictors.append(predictorList);
+
+    const hypothesis = addSection('Hypothesis and interpretation');
+    const hypothesisDetails = document.createElement('dl');
+    hypothesisDetails.className = 'assumption-formula-details';
+    addDetail(hypothesisDetails, 'Null', result.hypothesis.null);
+    addDetail(hypothesisDetails, 'Alternative', result.hypothesis.alternative);
+    hypothesis.append(hypothesisDetails);
+    const interpretation = document.createElement('p');
+    interpretation.textContent = result.hypothesis.interpretation;
+    hypothesis.append(interpretation);
+
+    dialog.showModal();
+  }
+
+  #formulaButton(onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'assumption-formula-btn';
+    button.textContent = 'View formula';
+    button.addEventListener('click', onClick);
+    return button;
   }
 
   renderDomainButtons(dag, onToggle) {
@@ -160,6 +280,17 @@ export class UIRenderer {
       });
       toolbar.appendChild(button);
     }
+  }
+
+  #appendTextRow(body, values, colSpan = 1) {
+    const row = document.createElement('tr');
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      if (values.length === 1) cell.colSpan = colSpan;
+      row.append(cell);
+    }
+    body.append(row);
   }
 
   #renderDefinitions(dag) {
@@ -219,19 +350,13 @@ export class UIRenderer {
     body.replaceChildren();
     for (const [key, data] of Object.entries(dag.PlausibleBidirectionalEdges)) {
       const [source, target] = key.split('-');
-      const row = document.createElement('tr');
-      for (const value of [
+      this.#appendTextRow(body, [
         `${dag.getName(source)} — ${dag.getName(target)}`,
         `${source} → ${target}`,
         dag.Nodes[source].role,
         (data.effect || '').replace(/^Rationale:\s*/, ''),
         data.resolution || ''
-      ]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      body.append(row);
+      ]);
     }
   }
 
